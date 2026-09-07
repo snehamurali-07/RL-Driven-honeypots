@@ -1,0 +1,30 @@
+{
+  "summary": {
+    "Static Honeypot": {
+      "avg_session_length": 12.5,
+      "avg_ttps": 4.8,
+      "detection_rate_pct": 20.0,
+      "evasion_rate_pct": 80.0,
+      "avg_reward": 38.38,
+      "total_commands_captured": 625
+    },
+    "Adaptive (Q-Learning)": {
+      "avg_session_length": 7.4,
+      "avg_ttps": 4.58,
+      "detection_rate_pct": 24.0,
+      "evasion_rate_pct": 76.0,
+      "avg_reward": 34.26,
+      "total_commands_captured": 370
+    },
+    "Adaptive (DQN)": {
+      "avg_session_length": 16.08,
+      "avg_ttps": 5.36,
+      "detection_rate_pct": 0.0,
+      "evasion_rate_pct": 100.0,
+      "avg_reward": 46.24,
+      "total_commands_captured": 804
+    }
+  },
+  "sessions_per_model": 50,
+  "timestamp": "2026-09-07T15:38:31Z"
+}

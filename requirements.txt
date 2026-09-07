@@ -1,0 +1,13 @@
+# RL-Driven Adaptive Honeypot Dependencies
+gymnasium>=1.0.0
+torch>=2.0.0
+stable-baselines3>=2.0.0
+paramiko>=3.0.0
+pandas>=2.0.0
+numpy>=1.24.0
+matplotlib>=3.7.0
+pyyaml>=6.0
+streamlit>=1.30.0
+scikit-learn>=1.3.0
+pytest>=8.0.0
+cryptography>=41.0.0

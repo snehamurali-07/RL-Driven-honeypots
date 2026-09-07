@@ -1,0 +1,22 @@
+services:
+  adaptive-honeypot:
+    build: .
+    container_name: adaptive_honeypot_cti
+    restart: unless-stopped
+    ports:
+      - "2222:2222"   # SSH Honeypot port
+      - "8501:8501"   # Streamlit CTI Dashboard
+    volumes:
+      - ./data:/app/data
+      - ./honeypot/logs:/app/honeypot/logs
+      - ./rl/models:/app/rl/models
+    environment:
+      - PYTHONUNBUFFERED=1
+      - HONEYPOT_HOST=0.0.0.0
+      - HONEYPOT_PORT=2222
+    networks:
+      - honeynet
+
+networks:
+  honeynet:
+    driver: bridge
