@@ -18,6 +18,8 @@ import paramiko
 
 from honeypot.services.response_manager import ResponseManager
 from honeypot.services.vfs import VirtualFileSystem
+from rl.state import AttackerSessionState
+from rl.agent import DQNAgent
 
 
 class HoneypotSSHInterface(paramiko.ServerInterface):
@@ -80,6 +82,16 @@ class SSHHoneypotServer:
         self.db_path = db_path
         self.json_log_path = json_log_path
         self.rl_agent = rl_agent
+        if self.rl_agent is None:
+            try:
+                dqn = DQNAgent()
+                model_path = os.path.join(os.path.dirname(__file__), "../../rl/models/dqn_agent.pt")
+                if os.path.exists(model_path):
+                    dqn.load(model_path)
+                    self.rl_agent = dqn
+                    print("[+] Successfully loaded trained DQN Agent for live SSH deception.")
+            except Exception as e:
+                print(f"[-] Could not load default DQN Agent: {e}")
         self.is_running = False
         self._server_socket: Optional[socket.socket] = None
         self._ensure_host_key()
@@ -140,6 +152,7 @@ class SSHHoneypotServer:
             db_path=self.db_path,
             json_log_path=self.json_log_path,
         )
+        state_tracker = AttackerSessionState()
 
         resp_manager.log_json_event({
             "eventid": "cowrie.session.connect",
@@ -189,13 +202,13 @@ class SSHHoneypotServer:
                             return
 
                         if cmd_line:
+                            state_tracker.record_action(cmd_line)
                             # Query RL Agent for Adaptive Action
                             rl_action = 0
                             if self.rl_agent is not None:
                                 try:
-                                    # Simple state vector derivation
-                                    state = [len(resp_manager.command_history), 0.5, 0.0, 0.0, 0.0, 0.0, 1.0]
-                                    rl_action = int(self.rl_agent.select_action(state, explore=False))
+                                    feat_vec = state_tracker.get_feature_vector()
+                                    rl_action = int(self.rl_agent.select_action(feat_vec, explore=False))
                                 except Exception:
                                     rl_action = 0
 

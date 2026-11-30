@@ -297,9 +297,34 @@ class ResponseManager:
         if not args:
             return ""
         target = args[0]
+        # Handle tilde expansion for root
+        if target.startswith("~/"):
+            target = "/root/" + target[2:]
+        elif target == "~":
+            target = "/root"
+
         content = self.vfs.read_file(target, self.cwd)
         if content is not None:
             return content
+
+        # Check if target is a known honeytoken request and auto-seed if needed
+        norm = self.vfs._normalize(target, self.cwd)
+        if "credentials" in norm or ".aws" in norm:
+            self.vfs.inject_decoy("aws_credentials", target_dir="/root")
+            content = self.vfs.read_file("/root/.aws/credentials")
+            if content:
+                return content
+        elif ".env" in norm:
+            self.vfs.inject_decoy("database_env", target_dir="/root")
+            content = self.vfs.read_file("/root/.env") or self.vfs.read_file("/var/www/html/.env")
+            if content:
+                return content
+        elif "id_rsa" in norm:
+            self.vfs.inject_decoy("ssh_private_key", target_dir="/root")
+            content = self.vfs.read_file("/root/.ssh/id_rsa") or self.vfs.read_file("/root/.ssh/id_rsa_backup")
+            if content:
+                return content
+
         if self.vfs.is_directory(target, self.cwd):
             return f"cat: {target}: Is a directory\n"
         return f"cat: {target}: No such file or directory\n"

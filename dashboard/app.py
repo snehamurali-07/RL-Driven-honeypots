@@ -7,10 +7,21 @@ RL policy inspection, session replay, and a live deception test playground.
 from __future__ import annotations
 import json
 import os
+import sys
+from pathlib import Path
 import sqlite3
 import streamlit as st
 import pandas as pd
 import numpy as np
+
+# Ensure project root is in sys.path and is the working directory
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+try:
+    os.chdir(ROOT_DIR)
+except Exception:
+    pass
 
 from analysis.ttp_analysis import TTPClassifier, MITRE_MATRIX
 from analysis.log_parser import HoneypotLogParser

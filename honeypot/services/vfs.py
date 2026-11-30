@@ -190,6 +190,13 @@ class VirtualFileSystem:
         self.write_file("/root/.bash_history", "ls -la\ncd /var/www/html\nvim .env\nsystemctl status nginx\nsystemctl restart postgresql\nssh-keygen -t rsa -b 4096\ncrontab -l\n", owner="root")
         self.write_file("/home/ubuntu/.bash_history", "sudo apt update\ngit pull\nnpm run build\npm2 restart all\n", owner="ubuntu")
 
+        # Pre-seed realistic decoy honeytokens in /root and system directories
+        self.inject_decoy("aws_credentials", target_dir="/root")
+        self.inject_decoy("ssh_private_key", target_dir="/root")
+        self.write_file("/root/.ssh/id_rsa", "-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAABlwAAAAdzc2gtcn\nNhAAAAAwEAAQAAAYEAu4+rE5k3y+P3V4Z7T9...[DECOY SSH KEY]...\n-----END OPENSSH PRIVATE KEY-----\n", owner="root", permissions="rw-------")
+        self.write_file("/root/.env", "DB_HOST=10.0.1.5\nDB_PORT=5432\nDB_DATABASE=prod_finance\nDB_USERNAME=admin\nDB_PASSWORD=P@ssw0rdProd2026!#\nSTRIPE_SECRET=sk_live_51H0v9XG1FakeStripeKeyProd\n", owner="root", permissions="rw-r--r--")
+        self.write_file("/var/www/html/.env", "DB_HOST=10.0.1.5\nDB_PORT=5432\nDB_DATABASE=prod_finance\nDB_USERNAME=admin\nDB_PASSWORD=P@ssw0rdProd2026!#\nSTRIPE_SECRET=sk_live_51H0v9XG1FakeStripeKeyProd\n", owner="root", permissions="rw-r--r--")
+
     def _normalize(self, path: str, cwd: str = "/") -> str:
         if not path.startswith("/"):
             path = posixpath.join(cwd, path)
