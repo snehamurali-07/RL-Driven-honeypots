@@ -285,4 +285,4 @@ This project was developed strictly for authorized academic research and defensi
 ## 👩‍💻 Authors & Academic Attribution
 - **Project Title:** RL-Driven Adaptive Honeypot for Cyber Threat Intelligence
 - **Domain:** Cybersecurity / Deception Technology / Reinforcement Learning
-- **Frameworks:** Farama Gymnasium, PyTorch, Paramiko, MITRE ATT&CK, Streamlit
+- **Frameworks:** Farama Gymnasium, PyTorch, Paramiko, MITRE ATT&CK, Streamlit.
